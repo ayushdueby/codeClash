@@ -1,0 +1,57 @@
+version: "1"
+
+# ============================================================
+#  Render Blueprint — CodeClash
+#  Deploy: https://render.com/deploy (link this repo)
+# ============================================================
+
+services:
+  # ── Web service (Docker) ─────────────────────────────────
+  - type: web
+    name: codeclash
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free           # upgrade to starter for no sleep
+    healthCheckPath: /api/leaderboard
+
+    envVars:
+      # Render managed Postgres — DATABASE_URL is injected automatically
+      # but it's in postgres:// form; we convert it below.
+      - key: DATABASE_URL
+        value: ""          # overridden by fromDatabase block
+      - key: DB_USER
+        value: ""          # not needed when using DATABASE_URL full form
+      - key: DB_PASSWORD
+        value: ""
+
+      - key: JWT_SECRET
+        generateValue: true   # Render generates a random value
+
+      - key: JUDGE_PROVIDER
+        value: mock           # change to "grok" once XAI_API_KEY is set
+
+      - key: XAI_API_KEY
+        sync: false           # secret — set manually in Render dashboard
+
+      - key: GROK_MODEL
+        value: grok-2-latest
+
+      # PORT is injected by Render automatically; spring reads ${PORT:8080}
+      # CORS_ORIGINS: same-origin on Render, so any value works
+      - key: CORS_ORIGINS
+        value: https://codeclash.onrender.com   # update to your service URL
+
+    # Wire the managed Postgres DATABASE_URL into the app.
+    # Render supplies it in "postgres://user:pass@host/db" form.
+    # Spring Boot's datasource.url requires "jdbc:postgresql://...".
+    # Handle this by setting DATABASE_URL from the Postgres instance
+    # and using the conversion config in application.yml (fromEnv trick).
+    databases:
+      - name: codeclash-db
+
+# ── Managed Postgres ────────────────────────────────────────
+databases:
+  - name: codeclash-db
+    plan: free
+    databaseName: codeclash
+    user: codeclash

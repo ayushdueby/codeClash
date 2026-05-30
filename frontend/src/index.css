@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-bg text-gray-200 font-mono;
+  margin: 0;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #1e1e1e; }
+::-webkit-scrollbar-thumb { background: #424242; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* Markdown prose overrides for dark theme */
+.prose-dark h1, .prose-dark h2, .prose-dark h3 { @apply text-gray-100 font-semibold; }
+.prose-dark p { @apply text-gray-300; }
+.prose-dark code { @apply bg-panel text-green px-1 rounded text-sm; }
+.prose-dark pre { @apply bg-panel p-3 rounded overflow-auto; }
+.prose-dark pre code { @apply bg-transparent p-0; }
+.prose-dark strong { @apply text-yellow; }
+.prose-dark ul, .prose-dark ol { @apply text-gray-300 pl-5; }
+.prose-dark li { @apply mb-1; }
